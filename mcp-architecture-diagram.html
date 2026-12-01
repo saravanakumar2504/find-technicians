@@ -1,0 +1,397 @@
+<title>MCP Architecture Demo</title>
+
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #1a1a1a;
+  --text-light: #666666;
+  --browser: #4f46e5;
+  --nextjs: #0ea5e9;
+  --client: #8b5cf6;
+  --config: #f59e0b;
+  --transport: #ec4899;
+  --server: #10b981;
+  --shadow: rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0f0f;
+    --text: #f5f5f5;
+    --text-light: #a3a3a3;
+    --browser: #6366f1;
+    --nextjs: #38bdf8;
+    --client: #a78bfa;
+    --config: #fbbf24;
+    --transport: #f472b6;
+    --server: #34d399;
+    --shadow: rgba(255, 255, 255, 0.1);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f0f0f;
+  --text: #f5f5f5;
+  --text-light: #a3a3a3;
+  --browser: #6366f1;
+  --nextjs: #38bdf8;
+  --client: #a78bfa;
+  --config: #fbbf24;
+  --transport: #f472b6;
+  --server: #34d399;
+  --shadow: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-block: 32px;
+  padding-inline: 20px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+
+.subtitle {
+  color: var(--text-light);
+  font-size: 16px;
+  margin-bottom: 40px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 40px;
+  padding: 20px;
+  background: var(--shadow);
+  border-radius: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.legend-shape {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-wrapper {
+  overflow-x: auto;
+  margin-bottom: 48px;
+  padding: 20px;
+  background: var(--shadow);
+  border-radius: 12px;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.info-cards {
+  display: grid;
+  gap: 20px;
+  margin-top: 48px;
+}
+
+@media (min-width: 768px) {
+  .info-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.card {
+  padding: 24px;
+  border-radius: 12px;
+  border: 2px solid;
+}
+
+.card.blue {
+  background: rgba(79, 70, 229, 0.1);
+  border-color: var(--browser);
+}
+
+.card.orange {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: var(--config);
+}
+
+.card.green {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--server);
+}
+
+.card.pink {
+  background: rgba(236, 72, 153, 0.1);
+  border-color: var(--transport);
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.card ul {
+  margin-left: 20px;
+  font-size: 14px;
+}
+
+.card li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 24px;
+  }
+
+  .legend {
+    gap: 16px;
+  }
+}
+</style>
+
+<div class="container">
+  <h1>MCP Client-Server Architecture</h1>
+  <p class="subtitle">Interactive demo at /test-mcp showcasing MCP protocol communication</p>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" fill="var(--browser)" rx="4"/>
+        </svg>
+      </div>
+      <span>UI Layer</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <rect x="2" y="6" width="28" height="20" fill="var(--nextjs)" rx="3"/>
+        </svg>
+      </div>
+      <span>Next.js App</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="var(--client)"/>
+        </svg>
+      </div>
+      <span>MCP Client</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <polygon points="16,2 30,16 16,30 2,16" fill="var(--config)"/>
+        </svg>
+      </div>
+      <span>Configuration</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <path d="M 4 10 L 16 4 L 28 10 L 28 22 L 16 28 L 4 22 Z" fill="var(--transport)"/>
+        </svg>
+      </div>
+      <span>Transport</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-shape">
+        <svg width="32" height="32" viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" fill="var(--server)" rx="6"/>
+        </svg>
+      </div>
+      <span>MCP Server</span>
+    </div>
+  </div>
+
+  <div class="diagram-wrapper">
+    <figure>
+      <svg viewBox="0 0 900 1100" role="img" aria-label="Colorful MCP architecture diagram with various shapes showing client-server communication">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+          </marker>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.2"/>
+          </filter>
+        </defs>
+
+        <!-- Browser Layer - Large Rectangle -->
+        <rect x="50" y="30" width="800" height="120" fill="var(--browser)" rx="12" filter="url(#shadow)"/>
+        <text x="450" y="65" text-anchor="middle" font-size="20" font-weight="700" fill="white">Browser (Client Side)</text>
+        <text x="450" y="95" text-anchor="middle" font-size="15" fill="white" opacity="0.9">User Interface - /test-mcp Route</text>
+        <text x="450" y="118" text-anchor="middle" font-size="13" fill="white" opacity="0.8">BuildsList, BundleSummary, DependencyBreakdown, RouteAssets</text>
+
+        <!-- Arrow -->
+        <line x1="450" y1="150" x2="450" y2="200" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="480" y="180" font-size="13" font-weight="600" fill="var(--text-light)">API Calls</text>
+
+        <!-- Next.js Server - Wide Rectangle -->
+        <rect x="100" y="210" width="700" height="90" fill="var(--nextjs)" rx="10" filter="url(#shadow)"/>
+        <text x="450" y="245" text-anchor="middle" font-size="18" font-weight="700" fill="white">Next.js Server Layer</text>
+        <text x="450" y="270" text-anchor="middle" font-size="14" fill="white" opacity="0.9">API Routes & Server Components</text>
+        <text x="450" y="288" text-anchor="middle" font-size="12" fill="white" opacity="0.8">src/app/api/mcp-query/route.ts</text>
+
+        <!-- Arrow -->
+        <line x1="450" y1="300" x2="450" y2="350" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="485" y="330" font-size="13" font-weight="600" fill="var(--text-light)">Invokes</text>
+
+        <!-- MCP Client - Circle -->
+        <circle cx="450" cy="440" r="80" fill="var(--client)" filter="url(#shadow)"/>
+        <text x="450" y="425" text-anchor="middle" font-size="16" font-weight="700" fill="white">MCP Client</text>
+        <text x="450" y="445" text-anchor="middle" font-size="12" fill="white" opacity="0.9">BundleAnalysisClient</text>
+        <text x="450" y="462" text-anchor="middle" font-size="11" fill="white" opacity="0.85">src/lib/mcp-client/</text>
+
+        <!-- Special note box for MCPLoggingManager -->
+        <rect x="550" y="380" width="280" height="80" fill="var(--client)" rx="8" opacity="0.9" filter="url(#shadow)"/>
+        <text x="690" y="405" text-anchor="middle" font-size="13" font-weight="700" fill="white">🔍 MCPLoggingManager</text>
+        <text x="690" y="425" text-anchor="middle" font-size="11" fill="white" opacity="0.95">Captures server logs in real-time</text>
+        <text x="690" y="442" text-anchor="middle" font-size="10" fill="white" opacity="0.9">Essential for debugging &amp;</text>
+        <text x="690" y="455" text-anchor="middle" font-size="10" fill="white" opacity="0.9">monitoring MCP operations</text>
+
+        <!-- Arrows to Config -->
+        <line x1="370" y1="470" x2="250" y2="560" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="300" y="520" font-size="12" font-weight="600" fill="var(--text-light)">Reads</text>
+
+        <line x1="530" y1="470" x2="650" y2="560" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="600" y="520" font-size="12" font-weight="600" fill="var(--text-light)">Loads</text>
+
+        <!-- Configuration - Diamonds -->
+        <polygon points="180,650 50,580 180,510 310,580" fill="var(--config)" filter="url(#shadow)"/>
+        <text x="180" y="575" text-anchor="middle" font-size="16" font-weight="700" fill="white">.mcp.json</text>
+        <text x="180" y="595" text-anchor="middle" font-size="11" fill="white" opacity="0.9">command: node</text>
+        <text x="180" y="612" text-anchor="middle" font-size="11" fill="white" opacity="0.9">args: [server.js]</text>
+        <text x="180" y="629" text-anchor="middle" font-size="11" fill="white" opacity="0.9">path config</text>
+
+        <polygon points="720,650 590,580 720,510 850,580" fill="var(--config)" filter="url(#shadow)"/>
+        <text x="720" y="570" text-anchor="middle" font-size="16" font-weight="700" fill="white">.env</text>
+        <text x="720" y="592" text-anchor="middle" font-size="11" fill="white" opacity="0.9">GITHUB_OWNER</text>
+        <text x="720" y="609" text-anchor="middle" font-size="11" fill="white" opacity="0.9">GITHUB_REPO</text>
+        <text x="720" y="626" text-anchor="middle" font-size="11" fill="white" opacity="0.9">GITHUB_TOKEN</text>
+
+        <!-- Note about production -->
+        <rect x="560" y="665" width="310" height="50" fill="var(--config)" rx="6" opacity="0.3"/>
+        <text x="715" y="685" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">🔐 Production: Use AWS Secrets Manager</text>
+        <text x="715" y="702" text-anchor="middle" font-size="10" fill="var(--text)">or Azure Key Vault for sensitive values</text>
+
+        <!-- Env merge -->
+        <rect x="250" y="720" width="400" height="40" fill="var(--text-light)" rx="6" opacity="0.15"/>
+        <text x="450" y="745" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" font-style="italic">
+          {...process.env, ...serverConfig.env}
+        </text>
+
+        <!-- Arrows to Transport -->
+        <line x1="250" y1="660" x2="380" y2="800" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <line x1="650" y1="660" x2="520" y2="800" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+
+        <!-- Transport Layer - Hexagon -->
+        <path d="M 450 790 L 580 850 L 580 950 L 450 1010 L 320 950 L 320 850 Z" fill="var(--transport)" filter="url(#shadow)"/>
+        <text x="450" y="880" text-anchor="middle" font-size="16" font-weight="700" fill="white">Transport Layer</text>
+        <text x="450" y="905" text-anchor="middle" font-size="13" font-weight="600" fill="white">StdioClientTransport</text>
+        <text x="450" y="930" text-anchor="middle" font-size="11" fill="white" opacity="0.9">⚠️ Current: stdio</text>
+        <text x="450" y="947" text-anchor="middle" font-size="11" fill="white" opacity="0.9">(same machine)</text>
+        <text x="450" y="970" text-anchor="middle" font-size="11" fill="white" opacity="0.85">🔮 Future: SSE/HTTP</text>
+        <text x="450" y="987" text-anchor="middle" font-size="11" fill="white" opacity="0.85">(distributed)</text>
+
+        <!-- Arrow to MCP Server -->
+        <line x1="450" y1="1010" x2="450" y2="1050" stroke="#666" stroke-width="4" marker-end="url(#arrow)"/>
+        <text x="490" y="1035" font-size="13" font-weight="700" fill="var(--text-light)">stdio IPC</text>
+
+        <!-- MCP Server - Rounded Rectangle -->
+        <rect x="150" y="1060" width="600" height="90" fill="var(--server)" rx="12" filter="url(#shadow)"/>
+        <text x="450" y="1090" text-anchor="middle" font-size="18" font-weight="700" fill="white">MCP Server (bundle-analysis)</text>
+        <text x="450" y="1112" text-anchor="middle" font-size="12" fill="white" opacity="0.95">Receives: GITHUB_OWNER, GITHUB_REPO, GITHUB_TOKEN</text>
+        <text x="450" y="1132" text-anchor="middle" font-size="11" fill="white" opacity="0.9">Tools: list_builds • get_bundle_summary • get_dependency_breakdown • get_route_assets</text>
+
+      </svg>
+      <figcaption style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-light); font-weight: 500;">
+        End-to-end MCP architecture showing data flow from browser to MCP server
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="info-cards">
+    <div class="card blue">
+      <h3>🔍 MCPLoggingManager</h3>
+      <p><strong>Critical for observability.</strong> The MCPLoggingManager listens to the MCP server and streams logs to the client in real-time.</p>
+      <ul>
+        <li>Server operation visibility</li>
+        <li>Error tracking and debugging</li>
+        <li>Request/response lifecycle insights</li>
+        <li>Performance monitoring</li>
+      </ul>
+    </div>
+
+    <div class="card orange">
+      <h3>🔐 Production Secrets</h3>
+      <p><strong>Demo uses .env files.</strong> In production, use secure secret management services:</p>
+      <ul>
+        <li><strong>AWS Secrets Manager</strong> - AWS deployments</li>
+        <li><strong>Azure Key Vault</strong> - Azure deployments</li>
+        <li><strong>Google Secret Manager</strong> - GCP</li>
+      </ul>
+      <p>MCP's env merging allows runtime injection without code changes.</p>
+    </div>
+
+    <div class="card pink">
+      <h3>🚀 Transport Evolution</h3>
+      <p><strong>Current:</strong> StdioClientTransport works when client and server run on the same machine - perfect for development.</p>
+      <p><strong>Future:</strong> SSE or HTTP transport enables:</p>
+      <ul>
+        <li>Separate server infrastructure</li>
+        <li>Horizontal scaling</li>
+        <li>Load balancing</li>
+        <li>Better separation of concerns</li>
+      </ul>
+    </div>
+
+    <div class="card green">
+      <h3>📊 Available MCP Tools</h3>
+      <p><strong>The bundle-analysis server provides:</strong></p>
+      <ul>
+        <li><code>list_builds</code> - Get all builds</li>
+        <li><code>get_bundle_summary</code> - Bundle size info</li>
+        <li><code>get_dependency_breakdown</code> - Dependency analysis</li>
+        <li><code>get_route_assets</code> - Route-level assets</li>
+        <li><code>compare_builds</code> - Build comparison</li>
+      </ul>
+    </div>
+  </div>
+</div>

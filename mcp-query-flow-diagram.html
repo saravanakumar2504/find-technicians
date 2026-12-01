@@ -1,0 +1,367 @@
+<title>MCP Query Flow</title>
+
+<style>
+:root {
+  --bg: #fafafa;
+  --text: #1a1a1a;
+  --text-light: #666666;
+  --input: #3b82f6;
+  --tools: #8b5cf6;
+  --filter: #ec4899;
+  --ollama: #f59e0b;
+  --cache: #14b8a6;
+  --execute: #10b981;
+  --result: #06b6d4;
+  --complete: #6366f1;
+  --shadow: rgba(0, 0, 0, 0.1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0f0f;
+    --text: #f5f5f5;
+    --text-light: #a3a3a3;
+    --input: #60a5fa;
+    --tools: #a78bfa;
+    --filter: #f472b6;
+    --ollama: #fbbf24;
+    --cache: #2dd4bf;
+    --execute: #34d399;
+    --result: #22d3ee;
+    --complete: #818cf8;
+    --shadow: rgba(255, 255, 255, 0.1);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f0f0f;
+  --text: #f5f5f5;
+  --text-light: #a3a3a3;
+  --input: #60a5fa;
+  --tools: #a78bfa;
+  --filter: #f472b6;
+  --ollama: #fbbf24;
+  --cache: #2dd4bf;
+  --execute: #34d399;
+  --result: #22d3ee;
+  --complete: #818cf8;
+  --shadow: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-block: 32px;
+  padding-inline: 20px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-wrap: balance;
+}
+
+.subtitle {
+  color: var(--text-light);
+  font-size: 16px;
+  margin-bottom: 40px;
+}
+
+.code-ref {
+  display: inline-block;
+  padding: 4px 8px;
+  background: var(--shadow);
+  border-radius: 4px;
+  font-family: "SF Mono", Monaco, monospace;
+  font-size: 13px;
+  margin-bottom: 32px;
+}
+
+.diagram-wrapper {
+  overflow-x: auto;
+  padding: 20px;
+  background: var(--shadow);
+  border-radius: 12px;
+  margin-bottom: 40px;
+}
+
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.flow-notes {
+  display: grid;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.note-box {
+  padding: 20px;
+  border-radius: 10px;
+  border-left: 4px solid;
+  display: flex;
+  gap: 16px;
+  align-items: start;
+}
+
+.note-box.cache {
+  background: rgba(20, 184, 166, 0.1);
+  border-color: var(--cache);
+}
+
+.note-box.filter {
+  background: rgba(236, 72, 153, 0.1);
+  border-color: var(--filter);
+}
+
+.note-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.note-content h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.note-content p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-light);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 32px;
+  padding: 20px;
+  background: var(--shadow);
+  border-radius: 10px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.legend-shape {
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 24px;
+  }
+}
+</style>
+
+<div class="container">
+  <h1>MCP Query Flow</h1>
+  <p class="subtitle">Step-by-step execution flow with ReadableStream</p>
+  <div class="code-ref">src/app/api/mcp-query/route.ts</div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <rect x="2" y="2" width="24" height="24" fill="var(--input)" rx="4"/>
+      </svg>
+      <span>Input/Start</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="12" fill="var(--tools)"/>
+      </svg>
+      <span>Get Tools</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <polygon points="14,2 26,14 14,26 2,14" fill="var(--filter)"/>
+      </svg>
+      <span>Filter</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <path d="M 4 8 L 14 4 L 24 8 L 24 20 L 14 24 L 4 20 Z" fill="var(--ollama)"/>
+      </svg>
+      <span>LLM Processing</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <rect x="2" y="6" width="24" height="16" fill="var(--cache)" rx="3"/>
+      </svg>
+      <span>Cache Check</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="12" fill="var(--execute)"/>
+      </svg>
+      <span>Execute</span>
+    </div>
+    <div class="legend-item">
+      <svg class="legend-shape" viewBox="0 0 28 28">
+        <rect x="2" y="2" width="24" height="24" fill="var(--complete)" rx="6"/>
+      </svg>
+      <span>Complete</span>
+    </div>
+  </div>
+
+  <div class="diagram-wrapper">
+    <figure>
+      <svg viewBox="0 0 700 1500" role="img" aria-label="MCP query processing flow from ReadableStream to final result">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <polygon points="0 0, 10 3, 0 6" fill="#666"/>
+          </marker>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.2"/>
+          </filter>
+        </defs>
+
+        <!-- START: User Query / ReadableStream -->
+        <rect x="200" y="30" width="300" height="80" fill="var(--input)" rx="10" filter="url(#shadow)"/>
+        <text x="350" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="white">🚀 START</text>
+        <text x="350" y="82" text-anchor="middle" font-size="13" fill="white" opacity="0.95">User Query Received</text>
+        <text x="350" y="100" text-anchor="middle" font-size="12" fill="white" opacity="0.85">ReadableStream starts</text>
+
+        <!-- Arrow -->
+        <line x1="350" y1="110" x2="350" y2="150" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="390" y="135" font-size="11" font-weight="600" fill="var(--text-light)">Stage 1</text>
+
+        <!-- STAGE 1: List Available Tools -->
+        <circle cx="350" cy="200" r="60" fill="var(--tools)" filter="url(#shadow)"/>
+        <text x="350" y="190" text-anchor="middle" font-size="15" font-weight="700" fill="white">List Tools</text>
+        <text x="350" y="210" text-anchor="middle" font-size="12" fill="white" opacity="0.9">listAvailableTools()</text>
+        <text x="350" y="228" text-anchor="middle" font-size="10" fill="white" opacity="0.8">Get all MCP tools</text>
+
+        <!-- Arrow -->
+        <line x1="350" y1="260" x2="350" y2="310" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="390" y="290" font-size="11" font-weight="600" fill="var(--text-light)">Stage 2</text>
+
+        <!-- STAGE 2: Filter Tools -->
+        <polygon points="350,320 490,390 350,460 210,390" fill="var(--filter)" filter="url(#shadow)"/>
+        <text x="350" y="380" text-anchor="middle" font-size="15" font-weight="700" fill="white">Filter Tools</text>
+        <text x="350" y="400" text-anchor="middle" font-size="12" fill="white" opacity="0.9">filterToolsByQuery()</text>
+        <text x="350" y="418" text-anchor="middle" font-size="10" fill="white" opacity="0.85">Regex pattern matching</text>
+        <text x="350" y="433" text-anchor="middle" font-size="10" fill="white" opacity="0.8">Reduce tool confusion</text>
+
+        <!-- Arrow -->
+        <line x1="350" y1="460" x2="350" y2="510" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="390" y="490" font-size="11" font-weight="600" fill="var(--text-light)">Stage 3</text>
+
+        <!-- STAGE 3: Convert & Call Ollama -->
+        <path d="M 290 530 L 410 550 L 410 640 L 290 660 L 170 640 L 170 550 Z" fill="var(--ollama)" filter="url(#shadow)"/>
+        <text x="290" y="580" text-anchor="middle" font-size="15" font-weight="700" fill="white">🧠 LLM Processing</text>
+        <text x="290" y="600" text-anchor="middle" font-size="12" fill="white" opacity="0.9">convertToolsToOllama()</text>
+        <text x="290" y="620" text-anchor="middle" font-size="12" fill="white" opacity="0.9">callOllama()</text>
+        <text x="290" y="640" text-anchor="middle" font-size="10" fill="white" opacity="0.85">Selects best tool</text>
+
+        <!-- Arrow with branch -->
+        <line x1="290" y1="660" x2="290" y2="720" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="320" y="695" font-size="11" font-weight="600" fill="var(--text-light)">Stage 4</text>
+
+        <!-- STAGE 4: Cache Check (Decision Point) -->
+        <rect x="190" y="730" width="200" height="90" fill="var(--cache)" rx="8" filter="url(#shadow)"/>
+        <text x="290" y="760" text-anchor="middle" font-size="15" font-weight="700" fill="white">⚡ Cache Check</text>
+        <text x="290" y="780" text-anchor="middle" font-size="12" fill="white" opacity="0.9">toolResponseCache.get()</text>
+        <text x="290" y="800" text-anchor="middle" font-size="10" fill="white" opacity="0.85">Faster response</text>
+
+        <!-- Two branches -->
+        <line x1="240" y1="820" x2="150" y2="880" stroke="#10b981" stroke-width="3" stroke-dasharray="5,5" marker-end="url(#arrow)"/>
+        <text x="180" y="855" font-size="11" font-weight="600" fill="var(--execute)">Cache HIT ✓</text>
+
+        <line x1="340" y1="820" x2="430" y2="880" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="395" y="855" font-size="11" font-weight="600" fill="var(--ollama)">Cache MISS</text>
+
+        <!-- STAGE 5a: Cache Hit Path -->
+        <circle cx="150" cy="930" r="50" fill="var(--execute)" opacity="0.6" filter="url(#shadow)"/>
+        <text x="150" y="925" text-anchor="middle" font-size="13" font-weight="700" fill="white">From Cache</text>
+        <text x="150" y="945" text-anchor="middle" font-size="10" fill="white" opacity="0.9">No MCP call</text>
+
+        <!-- STAGE 5b: Execute Tool -->
+        <circle cx="430" cy="930" r="50" fill="var(--execute)" filter="url(#shadow)"/>
+        <text x="430" y="920" text-anchor="middle" font-size="13" font-weight="700" fill="white">Execute Tool</text>
+        <text x="430" y="938" text-anchor="middle" font-size="10" fill="white" opacity="0.9">tools.executeTool()</text>
+        <text x="430" y="953" text-anchor="middle" font-size="9" fill="white" opacity="0.8">Call MCP Server</text>
+
+        <!-- Save to cache arrow -->
+        <line x1="405" y1="970" x2="290" y2="1040" stroke="#14b8a6" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+        <text x="360" y="1010" font-size="10" fill="var(--cache)" font-weight="600">Save to cache</text>
+
+        <!-- Both paths merge -->
+        <line x1="150" y1="980" x2="290" y2="1070" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <line x1="430" y1="980" x2="290" y2="1070" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+
+        <!-- STAGE 6: Tool Result -->
+        <rect x="190" y="1080" width="200" height="80" fill="var(--result)" rx="8" filter="url(#shadow)"/>
+        <text x="290" y="1110" text-anchor="middle" font-size="15" font-weight="700" fill="white">📊 Tool Result</text>
+        <text x="290" y="1130" text-anchor="middle" font-size="12" fill="white" opacity="0.9">Result streamed</text>
+        <text x="290" y="1148" text-anchor="middle" font-size="10" fill="white" opacity="0.85">to client</text>
+
+        <!-- Arrow -->
+        <line x1="290" y1="1160" x2="290" y2="1210" stroke="#666" stroke-width="3" marker-end="url(#arrow)"/>
+        <text x="330" y="1190" font-size="11" font-weight="600" fill="var(--text-light)">Stage 7</text>
+
+        <!-- STAGE 7: Complete -->
+        <rect x="150" y="1220" width="280" height="90" fill="var(--complete)" rx="12" filter="url(#glow)"/>
+        <text x="290" y="1250" text-anchor="middle" font-size="18" font-weight="700" fill="white">✅ COMPLETE</text>
+        <text x="290" y="1272" text-anchor="middle" font-size="13" fill="white" opacity="0.95">Final Response</text>
+        <text x="290" y="1290" text-anchor="middle" font-size="11" fill="white" opacity="0.85">Stream closed</text>
+
+        <!-- MCP Logs side annotation -->
+        <rect x="520" y="30" width="150" height="60" fill="var(--tools)" rx="6" opacity="0.3"/>
+        <text x="595" y="55" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text)">📝 MCP Logs</text>
+        <text x="595" y="72" text-anchor="middle" font-size="9" fill="var(--text-light)">Captured throughout</text>
+        <line x1="520" y1="90" x2="520" y2="1280" stroke="var(--tools)" stroke-width="2" stroke-dasharray="4,4" opacity="0.3"/>
+
+      </svg>
+      <figcaption style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-light); font-weight: 500;">
+        Complete request flow from query to response with caching optimization
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="flow-notes">
+    <div class="note-box cache">
+      <div class="note-icon">⚡</div>
+      <div class="note-content">
+        <h3>toolResponseCache - Performance Optimization</h3>
+        <p>The cache layer checks if the same tool with identical arguments was called recently. On cache hit, it returns the stored result instantly without calling the MCP server, significantly improving response time for repeated queries.</p>
+      </div>
+    </div>
+
+    <div class="note-box filter">
+      <div class="note-icon">🎯</div>
+      <div class="note-content">
+        <h3>filterToolsByQuery - Reduce Tool Confusion</h3>
+        <p>Uses regex pattern matching to filter available tools based on the user query. This minimizes the number of tools exposed to the LLM, preventing tool confusion when many similar tools are available. Essential for maintaining accurate tool selection.</p>
+      </div>
+    </div>
+  </div>
+</div>
