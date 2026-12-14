@@ -39,7 +39,7 @@ The demo showcases how a Next.js application communicates with an MCP server (bu
 │  └─────────────────────────┘         └──────────────────────────────┘      │
 │                                                                               │
 │               │                                                               │
-│               │ Merges env: {...process.env, ...serverConfig.env}           │
+│               │ Passes only allowlisted env (GITHUB_*) to the server          │
 │               ▼                                                               │
 │  ┌────────────────────────────────────────────────────────────────────┐    │
 │  │  StdioClientTransport                                              │    │
@@ -93,13 +93,11 @@ In real-world deployments, sensitive credentials should be managed through:
 - **Google Secret Manager** (GCP)
 - Other secure secret management services
 
-The environment merging happens here:
+The MCP server only receives an allowlist of variables (least privilege), not all of `process.env`:
 ```typescript
-const mcpEnv = {
-  ...process.env,
-  ...serverConfig.env,
-};
+const REQUIRED_ENV_KEYS = ["GITHUB_TOKEN", "GITHUB_OWNER", "GITHUB_REPO"] as const;
 ```
+Missing values make `connect()` fail with a clear error.
 
 ### 4. **Transport Layer**
 

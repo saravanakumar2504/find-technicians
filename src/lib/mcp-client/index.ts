@@ -11,11 +11,15 @@ if (!process.env.GITHUB_TOKEN) {
   dotenvConfig();
 }
 
+// Only these variables are passed to the MCP server (least privilege)
+const REQUIRED_ENV_KEYS = [ /** "GITHUB_TOKEN", **/  "GITHUB_OWNER", "GITHUB_REPO"] as const;
+
 export class BundleAnalysisClient {
   private client: Client;
   private transport: StdioClientTransport;
   private connected = false;
   private loggingManager: MCPLoggingManager;
+  private missingEnvKeys: string[];
 
   constructor() {
     this.client = new Client(
@@ -34,11 +38,14 @@ export class BundleAnalysisClient {
     // Load server config from .mcp.json
     const serverConfig = loadMcpConfig();
 
-    // Prepare environment variables for MCP server
-    const mcpEnv = {
-      ...process.env,
-      ...serverConfig.env,
-    };
+    // Pass only the required variables to the MCP server, not all of process.env
+    const mcpEnv: Record<string, string> = {};
+    for (const key of REQUIRED_ENV_KEYS) {
+      const value = process.env[key];
+      if (value) mcpEnv[key] = value;
+    }
+    Object.assign(mcpEnv, serverConfig.env);
+    this.missingEnvKeys = REQUIRED_ENV_KEYS.filter((key) => !mcpEnv[key]);
 
     this.transport = new StdioClientTransport({
       command: serverConfig.command,
@@ -49,6 +56,12 @@ export class BundleAnalysisClient {
 
   async connect() {
     if (this.connected) return;
+
+    if (this.missingEnvKeys.length > 0) {
+      throw new Error(
+        `Missing required environment variables for bundle-analysis MCP server: ${this.missingEnvKeys.join(", ")}`,
+      );
+    }
 
     await this.client.connect(this.transport);
 
