@@ -5,6 +5,7 @@ import BuildsList from "./BuildsList";
 import BundleSummary from "./BundleSummary";
 import ComparisonResult from "../compare/ComparisonResult";
 import DependencyBreakdown from "./DependencyBreakdown";
+import ElicitationForm, { type ElicitationRequest } from "./ElicitationForm";
 import RouteAssets from "./RouteAssets";
 
 /**
@@ -62,6 +63,7 @@ export default function TestMCPPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<StreamingProgress>({});
+  const [elicitation, setElicitation] = useState<ElicitationRequest | null>(null);
 
   const repository = "find-technicians";
   const branch = "main";
@@ -73,6 +75,7 @@ export default function TestMCPPage() {
     setError(null);
     setResponse(null);
     setProgress({});
+    setElicitation(null);
 
     try {
       const res = await fetch("/api/mcp-query", {
@@ -147,6 +150,10 @@ export default function TestMCPPage() {
                     fromCache: eventData.data.fromCache
                   }
                 }));
+                break;
+
+              case 'elicitation_request':
+                setElicitation(eventData.data);
                 break;
 
               case 'complete':
@@ -293,6 +300,14 @@ export default function TestMCPPage() {
               })}
             </div>
           </div>
+        )}
+
+        {/* MCP server is asking the user for input */}
+        {elicitation && (
+          <ElicitationForm
+            request={elicitation}
+            onAnswered={() => setElicitation(null)}
+          />
         )}
 
         {/* Streaming Progress Display */}

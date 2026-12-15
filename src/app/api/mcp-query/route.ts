@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { mcpClient, tools, type MCPLogMessage } from "@/lib/mcp-client";
+import { waitForElicitationAnswer } from "@/lib/mcp-client/elicitation";
 import { toolResponseCache } from "@/lib/cache/tool-response-cache";
 import { convertToolsToOllama, callOllama, hasToolCall, getFirstToolCall } from "./ollama";
 
@@ -16,6 +18,7 @@ type ProgressEvent =
   | { type: 'tool_selected'; data: { toolName: string; arguments: Record<string, unknown> } }
   | { type: 'tool_executing'; data: { toolName: string; fromCache: boolean } }
   | { type: 'tool_result'; data: { toolName: string; result: any; fromCache: boolean } }
+  | { type: 'elicitation_request'; data: { id: string; message: string; requestedSchema: unknown } }
   | { type: 'complete'; data: { answer: string; toolCalled: any; availableTools: string[]; mcpLogs: MCPLogMessage[] } }
   | { type: 'error'; data: { error: string; mcpLogs: MCPLogMessage[] } };
 
@@ -64,6 +67,20 @@ export async function POST(request: Request) {
       try {
         console.log("📥 User query:", query);
         mcpClient.onLog(logCallback);
+
+        // The MCP server may ask for missing input (e.g. build IDs).
+        // Forward the question to the browser and wait for its answer.
+        mcpClient.onElicit(async (params) => {
+          // We only advertise form-mode support, so decline anything else
+          if (!("requestedSchema" in params)) return { action: "decline" as const };
+
+          const id = randomUUID();
+          sendEvent(controller, {
+            type: 'elicitation_request',
+            data: { id, message: params.message, requestedSchema: params.requestedSchema },
+          });
+          return waitForElicitationAnswer(id);
+        });
 
         // ✅ STAGE 1: Get available tools
         const availableTools = await tools.listAvailableTools(mcpClient);

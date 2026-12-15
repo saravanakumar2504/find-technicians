@@ -1,5 +1,10 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
+  ElicitRequestSchema,
+  type ElicitRequest,
+  type ElicitResult,
+} from "@modelcontextprotocol/sdk/types.js";
 
 import { config as dotenvConfig } from "dotenv";
 
@@ -14,12 +19,15 @@ if (!process.env.GITHUB_TOKEN) {
 // Only these variables are passed to the MCP server (least privilege)
 const REQUIRED_ENV_KEYS = [ /** "GITHUB_TOKEN", **/  "GITHUB_OWNER", "GITHUB_REPO"] as const;
 
+export type ElicitCallback = (params: ElicitRequest["params"]) => Promise<ElicitResult>;
+
 export class BundleAnalysisClient {
   private client: Client;
   private transport: StdioClientTransport;
   private connected = false;
   private loggingManager: MCPLoggingManager;
   private missingEnvKeys: string[];
+  private elicitCallback: ElicitCallback | null = null;
 
   constructor() {
     this.client = new Client(
@@ -28,9 +36,15 @@ export class BundleAnalysisClient {
         version: "1.0.0",
       },
       {
-        capabilities: {},
+        capabilities: { elicitation: {} },
       },
     );
+
+    // The server asks for missing input (e.g. build IDs); the UI answers via onElicit()
+    this.client.setRequestHandler(ElicitRequestSchema, async (request) => {
+      if (!this.elicitCallback) return { action: "decline" };
+      return this.elicitCallback(request.params);
+    });
 
     // Initialize logging manager
     this.loggingManager = new MCPLoggingManager();
@@ -80,6 +94,11 @@ export class BundleAnalysisClient {
   // Remove a log callback
   offLog(callback: LogCallback) {
     this.loggingManager.offLog(callback);
+  }
+
+  // Register the callback that answers the server's elicitation requests
+  onElicit(callback: ElicitCallback) {
+    this.elicitCallback = callback;
   }
 
   getClient(): Client {
